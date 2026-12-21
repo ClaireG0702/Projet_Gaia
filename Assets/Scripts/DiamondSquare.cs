@@ -15,6 +15,8 @@ public class DiamondSquare : MonoBehaviour
     [Header("Apparence")]
     [SerializeField] private Material terrainMaterial;
 
+    public float MapSize => mapSize;
+
     private Mesh generatedMesh;
     private MeshFilter meshFilter;
     private MeshRenderer meshRenderer;
@@ -221,6 +223,11 @@ public class DiamondSquare : MonoBehaviour
         generatedMesh.RecalculateNormals();
         generatedMesh.RecalculateBounds();
 
+        Physics.BakeMesh(
+            generatedMesh.GetEntityId(),
+            meshCollider.convex,
+            meshCollider.cookingOptions);
+
         meshFilter.sharedMesh = generatedMesh;
         if (terrainMaterial != null)
         {
@@ -229,6 +236,7 @@ public class DiamondSquare : MonoBehaviour
 
         meshCollider.sharedMesh = null;
         meshCollider.sharedMesh = generatedMesh;
+        Physics.SyncTransforms();
     }
 
     private static void FindHeightRange(
