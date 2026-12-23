@@ -15,7 +15,55 @@ public class DiamondSquare : MonoBehaviour
     [Header("Apparence")]
     [SerializeField] private Material terrainMaterial;
 
+    [Header("Humidité")]
+    [SerializeField, Range(1, 5)] private int humidityOctaves = 3;
+    [SerializeField, Min(0.1f)] private float humidityFrequency = 2f;
+
     public float MapSize => mapSize;
+    public float[,] Humidity { get; private set; }
+
+    public float[,] Heights { get; private set; }
+
+    // Hauteur monde du sol sous une position (0 si hors terrain)
+    public float GetHeight(Vector3 worldPosition)
+    {
+        return TryWorldToUV(worldPosition, out var u, out var v, out _)
+            ? SampleBilinear(Heights, u, v) * heightScale
+            : 0f;
+    }
+
+    public float GetHumidity(Vector3 worldPosition)
+    {
+        return TryWorldToUV(worldPosition, out var u, out var v, out _)
+            ? SampleBilinear(Humidity, u, v)
+            : 0f;
+    }
+
+    private bool TryWorldToUV(Vector3 worldPosition, out float u, out float v, out Vector3 local)
+    {
+        u = v = 0f;
+        local = Vector3.zero;
+        if (Heights == null) return false;
+        local = transform.InverseTransformPoint(worldPosition);
+        u = local.x / mapSize + 0.5f;
+        v = local.z / mapSize + 0.5f;
+        return u >= 0f && u <= 1f && v >= 0f && v <= 1f;
+    }
+
+    private float SampleBilinear(float[,] grid, float u, float v)
+    {
+        if (grid == null) return 0f;
+        int last = grid.GetLength(0) - 1;
+        float gx = Mathf.Clamp01(u) * last;
+        float gy = Mathf.Clamp01(v) * last;
+        int x0 = Mathf.Min((int)gx, last - 1);
+        int y0 = Mathf.Min((int)gy, last - 1);
+        float tx = gx - x0, ty = gy - y0;
+        return Mathf.Lerp(
+            Mathf.Lerp(grid[x0, y0], grid[x0 + 1, y0], tx),
+            Mathf.Lerp(grid[x0, y0 + 1], grid[x0 + 1, y0 + 1], tx),
+            ty);
+    }
 
     private Mesh generatedMesh;
     private MeshFilter meshFilter;
@@ -63,6 +111,10 @@ public class DiamondSquare : MonoBehaviour
 
         int resolution = Resolution;
         float[,] heights = GenerateHeightmap(resolution);
+        Heights = heights;                    
+        Humidity = GenerateHumidity(resolution);
+        // Check Doit être entre 0 et 1 et varier en changeant la seed
+        Debug.Log($"Humidity[0,0]={Humidity[0,0]:F2} [mid,mid]={Humidity[resolution/2, resolution/2]:F2}");
         BuildMesh(heights, resolution);
     }
 
@@ -156,6 +208,38 @@ public class DiamondSquare : MonoBehaviour
 
         total += heights[x, y];
         count++;
+    }
+    // Chaque octave double la fréquence, divise l'amplitude par 2.
+    private float[,] GenerateHumidity(int resolution)
+    {
+        var rng = new System.Random(seed * 7919 + 17);
+        float ox = (float)rng.NextDouble() * 10000f;
+        float oy = (float)rng.NextDouble() * 10000f;
+
+        var result = new float[resolution, resolution];
+        float amp = 1f, freq = humidityFrequency, total = 0f;
+        for (int o = 0; o < humidityOctaves; o++)
+        {
+            AccumulateHumidity(result, resolution, amp, freq, ox, oy);
+            total += amp;
+            amp *= 0.5f;
+            freq *= 2f;
+        }
+        for (int x = 0; x < resolution; x++)
+            for (int y = 0; y < resolution; y++)
+                result[x, y] = Mathf.Clamp01(result[x, y] / total);
+        return result;
+    }
+
+    private static void AccumulateHumidity(float[,] grid, int resolution,
+                                        float amp, float freq, float ox, float oy)
+    {
+        int last = resolution - 1;
+        for (int x = 0; x < resolution; x++)
+            for (int y = 0; y < resolution; y++)
+                grid[x, y] += amp * Mathf.PerlinNoise(
+                    ox + x / (float)last * freq,
+                    oy + y / (float)last * freq);
     }
 
     private static float RandomOffset(System.Random random, float range)
