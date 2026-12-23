@@ -168,7 +168,7 @@ public class WFCGenerator : MonoBehaviour
 
                     foreach (var source in grid[current])
                     {
-                        if (TileRules.AreCompatible(source.type, candidate.type))
+                        if (TileRules.AreCompatible(source, candidate))
                         {
                             compatible = true;
                             break;
