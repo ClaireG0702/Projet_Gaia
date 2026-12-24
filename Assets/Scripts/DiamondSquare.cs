@@ -20,8 +20,8 @@ public class DiamondSquare : MonoBehaviour
     [SerializeField, Min(0.1f)] private float humidityFrequency = 2f;
 
     public float MapSize => mapSize;
+    public int Seed => seed;
     public float[,] Humidity { get; private set; }
-
     public float[,] Heights { get; private set; }
 
     // Hauteur monde du sol sous une position (0 si hors terrain)
