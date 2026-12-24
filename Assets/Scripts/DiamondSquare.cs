@@ -22,6 +22,14 @@ public class DiamondSquare : MonoBehaviour
     public float MapSize => mapSize;
     public int Seed => seed;
     public float[,] Humidity { get; private set; }
+    public BiomeType[,] BiomeGrid { get; private set; }
+
+    // Grille de biomes, même résolution que la heightmap remplie par WFCBiomeGenerator
+    public void SetBiomeGrid(BiomeType[,] grid)
+    {
+        BiomeGrid = grid;
+    }    
+
     public float[,] Heights { get; private set; }
 
     // Hauteur monde du sol sous une position (0 si hors terrain)
@@ -38,6 +46,17 @@ public class DiamondSquare : MonoBehaviour
             ? SampleBilinear(Humidity, u, v)
             : 0f;
     }
+
+    public bool TryGetBiome(Vector3 worldPosition, out BiomeType biome)
+    {
+        biome = default;
+        if (BiomeGrid == null || !TryWorldToUV(worldPosition, out var u, out var v, out _))
+            return false;
+        int bx = Mathf.Min((int)(u * BiomeGrid.GetLength(0)), BiomeGrid.GetLength(0) - 1);
+        int by = Mathf.Min((int)(v * BiomeGrid.GetLength(1)), BiomeGrid.GetLength(1) - 1);
+        biome = BiomeGrid[bx, by];
+        return true;
+    }    
 
     private bool TryWorldToUV(Vector3 worldPosition, out float u, out float v, out Vector3 local)
     {
@@ -342,4 +361,5 @@ public class DiamondSquare : MonoBehaviour
             }
         }
     }
+    
 }

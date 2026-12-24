@@ -16,7 +16,7 @@ public class WFCBiomeGenerator : MonoBehaviour
 
     private void Start()
     {
-        if (terrain == null) terrain = FindFirstObjectByType<DiamondSquare>();
+        if (terrain == null) terrain = FindAnyObjectByType<DiamondSquare>();
         if (terrain == null || terrain.Heights == null) return;
         defs = new Dictionary<BiomeType, BiomeDefinition>();
         foreach (var b in biomes) defs[b.type] = b;
@@ -36,7 +36,7 @@ public class WFCBiomeGenerator : MonoBehaviour
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
             var result = TryGenerate(altP, humP);
-            if (result != null) { grid = result; LogCounts(); return; }
+            if (result != null) { grid = result; terrain.SetBiomeGrid(result); LogCounts(); return; }
         }
         Debug.LogWarning("WFCBiomeGenerator: échec après maxAttempts.", this);
     }
@@ -205,4 +205,59 @@ public class WFCBiomeGenerator : MonoBehaviour
         foreach (var kv in counts) msg += $"{kv.Key}={kv.Value * 100f / total:F0}% ";
         Debug.Log(msg, this);
     }
+    
+    [Header("Debug")]
+    [Range(1, 8)] public int debugCubeStride = 3;
+
+    [ContextMenu("Afficher biomes (debug)")]
+    public void SpawnDebugCubes()
+    {
+        ClearDebugCubes();
+        if (grid == null) return;
+
+        var root = new GameObject("BiomeDebugCubes");
+        root.transform.SetParent(transform, false);
+
+        int stride = Mathf.Max(1, debugCubeStride);
+        float cellSize = terrain.MapSize / (gridSize - 1f) * stride;
+
+        for (int x = 0; x < gridSize; x += stride)
+            for (int y = 0; y < gridSize; y += stride)
+                SpawnDebugCube(root.transform, x, y, cellSize);
+    }
+
+    private void SpawnDebugCube(Transform parent, int x, int y, float cellSize)
+    {
+        var local = new Vector3(
+            (x / (float)(gridSize - 1) - 0.5f) * terrain.MapSize,
+            0f,
+            (y / (float)(gridSize - 1) - 0.5f) * terrain.MapSize);
+        Vector3 world = terrain.transform.TransformPoint(local);
+        float h = terrain.GetHeight(world);
+
+        var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cube.transform.SetParent(parent, false);
+        cube.transform.position = new Vector3(world.x, world.y + h + 0.3f, world.z);
+        cube.transform.localScale = new Vector3(cellSize * 0.95f, 0.3f, cellSize * 0.95f);
+        cube.GetComponent<Renderer>().material.color = BiomeColor(grid[x, y]);
+    }
+
+    [ContextMenu("Effacer cubes debug")]
+    public void ClearDebugCubes()
+    {
+        var existing = transform.Find("BiomeDebugCubes");
+        if (existing == null) return;
+        if (Application.isPlaying) Destroy(existing.gameObject);
+        else DestroyImmediate(existing.gameObject);
+    }
+
+    private static Color BiomeColor(BiomeType b) => b switch
+    {
+        BiomeType.Neige => new Color(0.9f, 0.95f, 1f),
+        BiomeType.Foret => new Color(0.2f, 0.55f, 0.2f),
+        BiomeType.Roche => new Color(0.5f, 0.5f, 0.55f),
+        BiomeType.Eau   => new Color(0.2f, 0.45f, 0.85f),
+        _ => Color.magenta,
+    };
+
 }
