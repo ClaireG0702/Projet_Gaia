@@ -18,6 +18,7 @@ public class DiamondSquare : MonoBehaviour
     [Header("Humidité")]
     [SerializeField, Range(1, 5)] private int humidityOctaves = 3;
     [SerializeField, Min(0.1f)] private float humidityFrequency = 2f;
+    public event System.Action<DiamondSquare> TerrainGenerated;
 
     public float MapSize => mapSize;
     public int Seed => seed;
@@ -135,6 +136,7 @@ public class DiamondSquare : MonoBehaviour
         // Check Doit être entre 0 et 1 et varier en changeant la seed
         Debug.Log($"Humidity[0,0]={Humidity[0,0]:F2} [mid,mid]={Humidity[resolution/2, resolution/2]:F2}");
         BuildMesh(heights, resolution);
+        TerrainGenerated?.Invoke(this);
     }
 
     private void CacheComponents()
@@ -361,5 +363,5 @@ public class DiamondSquare : MonoBehaviour
             }
         }
     }
-    
+
 }

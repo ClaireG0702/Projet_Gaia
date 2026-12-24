@@ -17,15 +17,26 @@ public class WFCBiomeGenerator : MonoBehaviour
     private void Start()
     {
         if (terrain == null) terrain = FindAnyObjectByType<DiamondSquare>();
-        if (terrain == null || terrain.Heights == null) return;
+        if (terrain == null) return;
+
         defs = new Dictionary<BiomeType, BiomeDefinition>();
         foreach (var b in biomes) defs[b.type] = b;
-        Generate();
+
+        terrain.TerrainGenerated += OnTerrainGenerated;
+        if (terrain.Heights != null) Generate();
+    }
+
+    private void OnTerrainGenerated(DiamondSquare _) => Generate();
+
+    private void OnDestroy()
+    {
+        if (terrain != null) terrain.TerrainGenerated -= OnTerrainGenerated;
     }
 
     [ContextMenu("Regénérer les biomes")]
     public void Generate()
     {
+        Debug.Log("[WFCBiomeGenerator] Generate() called");
         if (terrain?.Heights == null || biomes.Length == 0) return;
 
         gridSize = terrain.Heights.GetLength(0);
@@ -71,13 +82,22 @@ public class WFCBiomeGenerator : MonoBehaviour
     private List<BiomeType>[,] InitDomains(float[,] alt, float[,] hum)
     {
         var domains = new List<BiomeType>[gridSize, gridSize];
+        int empty = 0, minSize = int.MaxValue, maxSize = 0;
+
         for (int x = 0; x < gridSize; x++)
             for (int y = 0; y < gridSize; y++)
             {
                 domains[x, y] = new List<BiomeType>();
                 foreach (var b in biomes)
                     if (b.InRange(alt[x, y], hum[x, y])) domains[x, y].Add(b.type);
+
+                int n = domains[x, y].Count;
+                if (n == 0) empty++;
+                if (n < minSize) minSize = n;
+                if (n > maxSize) maxSize = n;
             }
+
+        Debug.Log($"WFCBIOMEGENEATOR: vides={empty} minDomaine={minSize} maxDomaine={maxSize}");
         return domains;
     }
 
