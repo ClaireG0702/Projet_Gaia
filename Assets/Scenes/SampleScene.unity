@@ -564,6 +564,58 @@ MonoBehaviour:
   maxAttempts: 100
   generateOnStart: 1
   maxBuildSlope: 25
+--- !u!1 &1909706608
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1909706610}
+  - component: {fileID: 1909706609}
+  m_Layer: 0
+  m_Name: BiomeGenerator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1909706609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909706608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfcaf549fb7dc1e41825da2546d46bbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WFCBiomeGenerator
+  terrain: {fileID: 0}
+  biomes:
+  - {fileID: 11400000, guid: 93322c2303b0f9846bbfb67ce7ef1d88, type: 2}
+  - {fileID: 11400000, guid: 5a1957b0cd2e6a34c834669146a6e380, type: 2}
+  - {fileID: 11400000, guid: ba3fb95c5464f8048a61b3934d6b9f98, type: 2}
+  - {fileID: 11400000, guid: 1148a019da267bb4ca2832677c367f21, type: 2}
+  maxAttempts: 20
+  debugCubeStride: 3
+--- !u!4 &1909706610
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909706608}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -573,3 +625,4 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 1576383051}
   - {fileID: 1336353622}
+  - {fileID: 1909706610}

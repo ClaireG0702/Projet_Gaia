@@ -134,3 +134,5 @@ MonoBehaviour:
   generateOnStart: 1
   updateInPlayMode: 1
   terrainMaterial: {fileID: 2100000, guid: 23d26ed153ef060db8ab9332f300d3dc, type: 2}
+  humidityOctaves: 3
+  humidityFrequency: 2

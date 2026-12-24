@@ -14,7 +14,10 @@ public class BiomeDefinition : ScriptableObject
     [Range(0f, 1f)] public float humidityMin = 0f;
     [Range(0f, 1f)] public float humidityMax = 1f;
 
-    public bool InRange(float alt, float hum) =>
-        alt >= altitudeMin && alt <= altitudeMax &&
-        hum >= humidityMin && hum <= humidityMax;
+    public float PriorityAt(float alt, float hum)
+    {
+        float a = (alt >= altitudeMin && alt <= altitudeMax) ? 1f : 0.01f;
+        float h = (hum >= humidityMin && hum <= humidityMax) ? 1f : 0.01f;
+        return a * h;
+    }
 }

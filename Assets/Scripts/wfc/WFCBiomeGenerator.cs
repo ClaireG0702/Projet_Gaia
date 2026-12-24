@@ -13,6 +13,7 @@ public class WFCBiomeGenerator : MonoBehaviour
     private System.Random rng;
     private BiomeType[,] grid;
     private int gridSize;
+    private float[,] altP, humP;
 
     private void Start()
     {
@@ -36,17 +37,14 @@ public class WFCBiomeGenerator : MonoBehaviour
     [ContextMenu("Regénérer les biomes")]
     public void Generate()
     {
-        Debug.Log("[WFCBiomeGenerator] Generate() called");
-        if (terrain?.Heights == null || biomes.Length == 0) return;
-
         gridSize = terrain.Heights.GetLength(0);
         rng = new System.Random(terrain.Seed * 31 + 7);
-        var altP = Percentiles(terrain.Heights);
-        var humP = Percentiles(terrain.Humidity);
+        altP = Percentiles(terrain.Heights);
+        humP = Percentiles(terrain.Humidity);
 
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
-            var result = TryGenerate(altP, humP);
+            var result = TryGenerate();
             if (result != null) { grid = result; terrain.SetBiomeGrid(result); LogCounts(); return; }
         }
         Debug.LogWarning("WFCBiomeGenerator: échec après maxAttempts.", this);
@@ -68,36 +66,26 @@ public class WFCBiomeGenerator : MonoBehaviour
 
     // WFC
 
-    private BiomeType[,] TryGenerate(float[,] altP, float[,] humP)
+    private BiomeType[,] TryGenerate()
     {
-        var domains = InitDomains(altP, humP);
+        var domains = InitDomains();
         while (true)
         {
             var (x, y) = LowestEntropy(domains);
-            if (x < 0) return Extract(domains); // null si une cellule est vide
+            if (x < 0) return Extract(domains);
             if (!Collapse(domains, x, y)) return null;
         }
     }
 
-    private List<BiomeType>[,] InitDomains(float[,] alt, float[,] hum)
+    private List<BiomeType>[,] InitDomains()
     {
-        var domains = new List<BiomeType>[gridSize, gridSize];
-        int empty = 0, minSize = int.MaxValue, maxSize = 0;
+        var all = new List<BiomeType>();
+        foreach (var b in biomes) all.Add(b.type);
 
+        var domains = new List<BiomeType>[gridSize, gridSize];
         for (int x = 0; x < gridSize; x++)
             for (int y = 0; y < gridSize; y++)
-            {
-                domains[x, y] = new List<BiomeType>();
-                foreach (var b in biomes)
-                    if (b.InRange(alt[x, y], hum[x, y])) domains[x, y].Add(b.type);
-
-                int n = domains[x, y].Count;
-                if (n == 0) empty++;
-                if (n < minSize) minSize = n;
-                if (n > maxSize) maxSize = n;
-            }
-
-        Debug.Log($"WFCBIOMEGENEATOR: vides={empty} minDomaine={minSize} maxDomaine={maxSize}");
+                domains[x, y] = new List<BiomeType>(all);
         return domains;
     }
 
@@ -116,22 +104,25 @@ public class WFCBiomeGenerator : MonoBehaviour
 
     private bool Collapse(List<BiomeType>[,] domains, int x, int y)
     {
-        domains[x, y] = new List<BiomeType> { WeightedPick(domains[x, y]) };
+        domains[x, y] = new List<BiomeType> { WeightedPick(domains[x, y], x, y) };
         return Propagate(domains, x, y);
     }
 
-    private BiomeType WeightedPick(List<BiomeType> options)
+    private BiomeType WeightedPick(List<BiomeType> options, int x, int y)
     {
         float total = 0f;
-        foreach (var t in options) total += defs[t].weight;
+        foreach (var t in options) total += EffectiveWeight(t, x, y);
         float r = (float)rng.NextDouble() * total;
         foreach (var t in options)
         {
-            r -= defs[t].weight;
+            r -= EffectiveWeight(t, x, y);
             if (r <= 0f) return t;
         }
         return options[0];
     }
+    
+    private float EffectiveWeight(BiomeType t, int x, int y)
+        => defs[t].weight * defs[t].PriorityAt(altP[x, y], humP[x, y]);
 
     private static readonly (int, int)[] Neighbors = { (1,0), (-1,0), (0,1), (0,-1) };
 
@@ -228,56 +219,4 @@ public class WFCBiomeGenerator : MonoBehaviour
     
     [Header("Debug")]
     [Range(1, 8)] public int debugCubeStride = 3;
-
-    [ContextMenu("Afficher biomes (debug)")]
-    public void SpawnDebugCubes()
-    {
-        ClearDebugCubes();
-        if (grid == null) return;
-
-        var root = new GameObject("BiomeDebugCubes");
-        root.transform.SetParent(transform, false);
-
-        int stride = Mathf.Max(1, debugCubeStride);
-        float cellSize = terrain.MapSize / (gridSize - 1f) * stride;
-
-        for (int x = 0; x < gridSize; x += stride)
-            for (int y = 0; y < gridSize; y += stride)
-                SpawnDebugCube(root.transform, x, y, cellSize);
-    }
-
-    private void SpawnDebugCube(Transform parent, int x, int y, float cellSize)
-    {
-        var local = new Vector3(
-            (x / (float)(gridSize - 1) - 0.5f) * terrain.MapSize,
-            0f,
-            (y / (float)(gridSize - 1) - 0.5f) * terrain.MapSize);
-        Vector3 world = terrain.transform.TransformPoint(local);
-        float h = terrain.GetHeight(world);
-
-        var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        cube.transform.SetParent(parent, false);
-        cube.transform.position = new Vector3(world.x, world.y + h + 0.3f, world.z);
-        cube.transform.localScale = new Vector3(cellSize * 0.95f, 0.3f, cellSize * 0.95f);
-        cube.GetComponent<Renderer>().material.color = BiomeColor(grid[x, y]);
-    }
-
-    [ContextMenu("Effacer cubes debug")]
-    public void ClearDebugCubes()
-    {
-        var existing = transform.Find("BiomeDebugCubes");
-        if (existing == null) return;
-        if (Application.isPlaying) Destroy(existing.gameObject);
-        else DestroyImmediate(existing.gameObject);
-    }
-
-    private static Color BiomeColor(BiomeType b) => b switch
-    {
-        BiomeType.Neige => new Color(0.9f, 0.95f, 1f),
-        BiomeType.Foret => new Color(0.2f, 0.55f, 0.2f),
-        BiomeType.Roche => new Color(0.5f, 0.5f, 0.55f),
-        BiomeType.Eau   => new Color(0.2f, 0.45f, 0.85f),
-        _ => Color.magenta,
-    };
-
 }

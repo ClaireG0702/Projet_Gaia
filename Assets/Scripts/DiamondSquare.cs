@@ -25,11 +25,11 @@ public class DiamondSquare : MonoBehaviour
     public float[,] Humidity { get; private set; }
     public BiomeType[,] BiomeGrid { get; private set; }
 
-    // Grille de biomes, même résolution que la heightmap remplie par WFCBiomeGenerator
     public void SetBiomeGrid(BiomeType[,] grid)
     {
         BiomeGrid = grid;
-    }    
+        if (Heights != null) GenerateTerrainTexture(Heights.GetLength(0));
+    }
 
     public float[,] Heights { get; private set; }
 
@@ -85,6 +85,8 @@ public class DiamondSquare : MonoBehaviour
             ty);
     }
 
+    private Texture2D generatedTexture;
+    private Color32[] baseTerrainColors;
     private Mesh generatedMesh;
     private MeshFilter meshFilter;
     private MeshRenderer meshRenderer;
@@ -122,6 +124,10 @@ public class DiamondSquare : MonoBehaviour
         {
             Destroy(generatedMesh);
         }
+        if (generatedTexture != null) 
+        {
+            Destroy(generatedTexture);
+        }
     }
 
     [ContextMenu("Générer la map Diamond-Square")]
@@ -136,6 +142,7 @@ public class DiamondSquare : MonoBehaviour
         // Check Doit être entre 0 et 1 et varier en changeant la seed
         Debug.Log($"Humidity[0,0]={Humidity[0,0]:F2} [mid,mid]={Humidity[resolution/2, resolution/2]:F2}");
         BuildMesh(heights, resolution);
+        GenerateTerrainTexture(resolution);
         TerrainGenerated?.Invoke(this);
     }
 
@@ -337,6 +344,7 @@ public class DiamondSquare : MonoBehaviour
         if (terrainMaterial != null)
         {
             meshRenderer.sharedMaterial = terrainMaterial;
+            ApplyTexture();
         }
 
         meshCollider.sharedMesh = null;
@@ -362,6 +370,73 @@ public class DiamondSquare : MonoBehaviour
                 maximum = Mathf.Max(maximum, height);
             }
         }
+    }
+
+    // vert en bas beige en haut.
+    private Color NaturalTerrainColor(int x, int y)
+    {
+        float h = Heights[x, y];
+        return Color.Lerp(
+            new Color(0.10f, 0.20f, 0.12f), 
+            new Color(0.55f, 0.48f, 0.35f), 
+            Mathf.SmoothStep(0f, 1f, (h - 0.3f) / 0.5f));
+    }
+
+    // Blend entre la couleur naturelle et la couleur du biome.
+    private Color32 ComputeBaseColor(int x, int y, int resolution)
+    {
+        Color natural = NaturalTerrainColor(x, y);
+        if (BiomeGrid == null) return natural;
+        int bx = Mathf.Min(x * BiomeGrid.GetLength(0) / resolution, BiomeGrid.GetLength(0) - 1);
+        int by = Mathf.Min(y * BiomeGrid.GetLength(1) / resolution, BiomeGrid.GetLength(1) - 1);
+        Color biome = BiomeColor(BiomeGrid[bx, by]);
+        return Color.Lerp(natural, biome, 0.75f);
+    }
+
+    private static Color BiomeColor(BiomeType b) => b switch
+    {
+        BiomeType.Neige => new Color(1.0f, 1.0f, 1.0f),       // blanc
+        BiomeType.Foret => new Color(0.10f, 0.55f, 0.10f),    // vert
+        BiomeType.Roche => new Color(0.45f, 0.45f, 0.48f),    // gris
+        BiomeType.Eau   => new Color(0.15f, 0.40f, 0.95f),    // bleu
+        _ => Color.magenta,
+    };
+
+    private void GenerateTerrainTexture(int resolution)
+    {
+        Debug.Log($"[TerrainTex] BiomeGrid null? {BiomeGrid == null}");
+        if (generatedTexture == null || generatedTexture.width != resolution)
+        {
+            if (generatedTexture != null) Destroy(generatedTexture);
+            generatedTexture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, false)
+            {
+                name = "TerrainBiomeTexture",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+        }
+
+        baseTerrainColors = new Color32[resolution * resolution];
+        for (int x = 0; x < resolution; x++)
+            for (int y = 0; y < resolution; y++)
+                baseTerrainColors[y * resolution + x] = ComputeBaseColor(x, y, resolution);
+
+        ApplyTexture();
+    }
+
+    private void ApplyTexture()
+    {
+        if (generatedTexture == null || baseTerrainColors == null) return;
+
+        generatedTexture.SetPixels32(baseTerrainColors);
+        generatedTexture.Apply();
+
+        if (terrainMaterial == null) return;
+        meshRenderer.sharedMaterial = terrainMaterial;
+        if (terrainMaterial.HasProperty("_BaseMap"))
+            meshRenderer.sharedMaterial.SetTexture("_BaseMap", generatedTexture);
+        if (terrainMaterial.HasProperty("_MainTex"))
+            meshRenderer.sharedMaterial.SetTexture("_MainTex", generatedTexture);
     }
 
 }

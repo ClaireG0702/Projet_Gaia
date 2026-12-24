@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25e56a73009bc3b41b3ef765e51b972d, type: 3}
   m_Name: Biome_Eau
   m_EditorClassIdentifier: Assembly-CSharp::BiomeDefinition
-  type: 0
+  type: 3
   weight: 1
-  allowedNeighbors: 
+  allowedNeighbors: 00000000010000000300000002000000i
   altitudeMin: 0
-  altitudeMax: 1
+  altitudeMax: 0.35
   humidityMin: 0
   humidityMax: 1

@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25e56a73009bc3b41b3ef765e51b972d, type: 3}
   m_Name: Biome_Roche
   m_EditorClassIdentifier: Assembly-CSharp::BiomeDefinition
-  type: 0
+  type: 2
   weight: 1
-  allowedNeighbors: 
-  altitudeMin: 0
+  allowedNeighbors: 02000000000000000100000003000000i
+  altitudeMin: 0.35
   altitudeMax: 1
   humidityMin: 0
   humidityMax: 1
