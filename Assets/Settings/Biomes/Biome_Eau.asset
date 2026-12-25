@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BiomeDefinition
   type: 3
   weight: 1
-  allowedNeighbors: 00000000010000000300000002000000i
+  allowedNeighbors: 000000000100000003000000i
   altitudeMin: 0
-  altitudeMax: 0.35
+  altitudeMax: 0.4
   humidityMin: 0
   humidityMax: 1
