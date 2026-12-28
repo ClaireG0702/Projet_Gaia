@@ -21,6 +21,9 @@ public class DiamondSquare : MonoBehaviour
     public event System.Action<DiamondSquare> TerrainGenerated;
 
     public float MapSize => mapSize;
+    public bool IsGenerated => Heights != null;
+    public int GridSize => Heights != null ? Heights.GetLength(0) : 0;
+    public float HeightScale => heightScale;
     public int Seed => seed;
     public float[,] Humidity { get; private set; }
     public BiomeType[,] BiomeGrid { get; private set; }
@@ -28,6 +31,14 @@ public class DiamondSquare : MonoBehaviour
     public void SetBiomeGrid(BiomeType[,] grid)
     {
         BiomeGrid = grid;
+        if (Heights != null) GenerateTerrainTexture(Heights.GetLength(0));
+    }
+
+    // Peint la neige sur la texture du terrain
+    public void ApplySnowCoverage(float[,] coverage, Color tint)
+    {
+        snowCoverage = coverage;
+        snowTint = tint;
         if (Heights != null) GenerateTerrainTexture(Heights.GetLength(0));
     }
 
@@ -39,6 +50,18 @@ public class DiamondSquare : MonoBehaviour
         return TryWorldToUV(worldPosition, out var u, out var v, out _)
             ? SampleBilinear(Heights, u, v) * heightScale
             : 0f;
+    }
+
+/// Wrapper booléen pour SnowAutomaton
+    public bool TryGetGroundHeight(Vector3 worldPosition, out float worldY)
+    {
+        if (TryWorldToUV(worldPosition, out var u, out var v, out _))
+        {
+            worldY = SampleBilinear(Heights, u, v) * heightScale;
+            return true;
+        }
+        worldY = 0f;
+        return false;
     }
 
     public float GetHumidity(Vector3 worldPosition)
@@ -87,6 +110,8 @@ public class DiamondSquare : MonoBehaviour
 
     private Texture2D generatedTexture;
     private Color32[] baseTerrainColors;
+    private float[,] snowCoverage;
+    private Color snowTint = Color.white;
     private Mesh generatedMesh;
     private MeshFilter meshFilter;
     private MeshRenderer meshRenderer;
@@ -382,15 +407,25 @@ public class DiamondSquare : MonoBehaviour
             Mathf.SmoothStep(0f, 1f, (h - 0.3f) / 0.5f));
     }
 
-    // Blend entre la couleur naturelle et la couleur du biome.
+    // Blend entre la couleur naturelle, la couleur du biome et la neige
     private Color32 ComputeBaseColor(int x, int y, int resolution)
     {
         Color natural = NaturalTerrainColor(x, y);
         if (BiomeGrid == null) return natural;
+
         int bx = Mathf.Min(x * BiomeGrid.GetLength(0) / resolution, BiomeGrid.GetLength(0) - 1);
         int by = Mathf.Min(y * BiomeGrid.GetLength(1) / resolution, BiomeGrid.GetLength(1) - 1);
         Color biome = BiomeColor(BiomeGrid[bx, by]);
-        return Color.Lerp(natural, biome, 0.75f);
+        Color result = Color.Lerp(natural, biome, 0.75f);
+
+        // Neige par-dessus le terrain (physiquement au-dessus du sol)
+        if (snowCoverage != null)
+        {
+            int sx = Mathf.Min(x * snowCoverage.GetLength(0) / resolution, snowCoverage.GetLength(0) - 1);
+            int sy = Mathf.Min(y * snowCoverage.GetLength(1) / resolution, snowCoverage.GetLength(1) - 1);
+            result = Color.Lerp(result, snowTint, snowCoverage[sx, sy]);
+        }
+        return result;
     }
 
     private static Color BiomeColor(BiomeType b) => b switch
