@@ -148,7 +148,7 @@ public class SnowAutomaton : MonoBehaviour
         if (terrain == null)
         {
 #if UNITY_2023_1_OR_NEWER
-            terrain = FindFirstObjectByType<DiamondSquare>();
+            terrain = FindAnyObjectByType<DiamondSquare>();
 #else
             terrain = FindObjectOfType<DiamondSquare>();
 #endif

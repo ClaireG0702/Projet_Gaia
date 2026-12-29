@@ -428,7 +428,7 @@ MonoBehaviour:
   areaDepth: 100
   spawnHeightAboveCamera: 30
   snowPrefab: {fileID: 221829707814142789, guid: d7899ed09282f256d8efea776c952f5a, type: 3}
-  maxFlakes: 100
+  maxFlakes: 250
   flakeSize: 0.08
   fallSpeed: 3
   swayAmplitude: 0.4
@@ -516,6 +516,59 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 832575517}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1141200399
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1141200401}
+  - component: {fileID: 1141200400}
+  m_Layer: 0
+  m_Name: VegetationAutomaton
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1141200400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1141200399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7145c5c5593f684d9bc27b07f2cff94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VegetationAutomaton
+  terrain: {fileID: 0}
+  snow: {fileID: 666513633}
+  tickInterval: 0.2
+  simulationSpeed: 1
+  growthRate: 0.15
+  decayRate: 0.02
+  maxBiomass: 1
+  snowInhibitionThreshold: 0.5
+  prewarmSeconds: 30
+--- !u!4 &1141200401
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1141200399}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -708,3 +761,4 @@ SceneRoots:
   - {fileID: 1336353622}
   - {fileID: 1909706610}
   - {fileID: 666513634}
+  - {fileID: 1141200401}

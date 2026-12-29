@@ -52,7 +52,7 @@ public class DiamondSquare : MonoBehaviour
             : 0f;
     }
 
-/// Wrapper booléen pour SnowAutomaton
+    // Wrapper booléen pour SnowAutomaton
     public bool TryGetGroundHeight(Vector3 worldPosition, out float worldY)
     {
         if (TryWorldToUV(worldPosition, out var u, out var v, out _))
@@ -62,6 +62,17 @@ public class DiamondSquare : MonoBehaviour
         }
         worldY = 0f;
         return false;
+    }
+
+    // Position monde d'un point de la grille
+    public Vector3 CellToWorld(int x, int y)
+    {
+        int last = Heights.GetLength(0) - 1;
+        Vector3 local = new Vector3(
+            (x / (float)last - 0.5f) * mapSize,
+            Heights[x, y] * heightScale,
+            (y / (float)last - 0.5f) * mapSize);
+        return transform.TransformPoint(local);
     }
 
     public float GetHumidity(Vector3 worldPosition)
