@@ -29,17 +29,24 @@ public class VegetationAutomaton : MonoBehaviour
     private void Start()
     {
         if (terrain == null) terrain = FindAnyObjectByType<DiamondSquare>();
-        if (terrain == null || terrain.Heights == null) return;
+        if (terrain == null) return;
         terrain.TerrainGenerated += OnTerrainGenerated;
-        BuildGrid();
+        terrain.BiomesGenerated += OnBiomesGenerated; 
+        if (terrain.Heights != null) BuildGrid();
     }
 
     private void OnDestroy()
     {
-        if (terrain != null) terrain.TerrainGenerated -= OnTerrainGenerated;
+        if (terrain != null)
+        {
+            terrain.TerrainGenerated -= OnTerrainGenerated;
+            terrain.BiomesGenerated -= OnBiomesGenerated;
+        }
     }
 
     private void OnTerrainGenerated(DiamondSquare _) => BuildGrid();
+    private void OnBiomesGenerated() => BuildGrid();
+
 
     private void Update()
     {
@@ -55,6 +62,11 @@ public class VegetationAutomaton : MonoBehaviour
 
     private void BuildGrid()
     {
+        ready = false;
+
+        if (terrain == null || terrain.Heights == null || terrain.Humidity == null)
+            return;
+
         gridSize = terrain.Heights.GetLength(0);
         biomass = new float[gridSize, gridSize];
 
@@ -62,7 +74,9 @@ public class VegetationAutomaton : MonoBehaviour
         for (int i = 0; i < prewarmTicks; i++) Step(tickInterval);
 
         ready = true;
-        Debug.Log($"Biomass[30,30]={biomass[30,30]:F2} [10,10]={biomass[10,10]:F2}");
+        Debug.Log($"BiomeGrid null? {terrain.BiomeGrid == null} | " +
+          $"Biome[30,30]={terrain.BiomeGrid?[30,30]} Biomass[30,30]={biomass[30,30]:F2} | " +
+          $"Biome[10,10]={terrain.BiomeGrid?[10,10]} Biomass[10,10]={biomass[10,10]:F2}");
     }
 
     private void Step(float dt)
@@ -74,6 +88,7 @@ public class VegetationAutomaton : MonoBehaviour
 
     private float ComputeNext(int x, int y, float dt)
     {
+        if (terrain.Humidity == null) return biomass[x, y];
         float F = terrain.Humidity[x, y] * BiomeFactor(x, y) * SnowFactor(x, y);
         float b = biomass[x, y];
         float logistic = growthRate * F * (1f - b / maxBiomass);

@@ -19,6 +19,7 @@ public class DiamondSquare : MonoBehaviour
     [SerializeField, Range(1, 5)] private int humidityOctaves = 3;
     [SerializeField, Min(0.1f)] private float humidityFrequency = 2f;
     public event System.Action<DiamondSquare> TerrainGenerated;
+    public event System.Action BiomesGenerated;
 
     public float MapSize => mapSize;
     public bool IsGenerated => Heights != null;
@@ -32,6 +33,8 @@ public class DiamondSquare : MonoBehaviour
     {
         BiomeGrid = grid;
         if (Heights != null) GenerateTerrainTexture(Heights.GetLength(0));
+        //La biomass est recalculée après les biomes
+        BiomesGenerated?.Invoke();
     }
 
     // Peint la neige sur la texture du terrain
@@ -148,10 +151,11 @@ public class DiamondSquare : MonoBehaviour
         heightScale = Mathf.Max(0f, heightScale);
         mapSize = Mathf.Max(0.1f, mapSize);
 
-        if (Application.isPlaying && updateInPlayMode)
-        {
-            GenerateMap();
-        }
+        //Recocher Update In Play Mode dans l'Inspector si on veut tester des nouvelles seeds à la main
+       // if (Application.isPlaying && updateInPlayMode)
+       // {
+         //   GenerateMap();
+        //}
     }
 
     private void OnDestroy()
@@ -175,8 +179,6 @@ public class DiamondSquare : MonoBehaviour
         float[,] heights = GenerateHeightmap(resolution);
         Heights = heights;                    
         Humidity = GenerateHumidity(resolution);
-        // Check Doit être entre 0 et 1 et varier en changeant la seed
-        Debug.Log($"Humidity[0,0]={Humidity[0,0]:F2} [mid,mid]={Humidity[resolution/2, resolution/2]:F2}");
         BuildMesh(heights, resolution);
         GenerateTerrainTexture(resolution);
         TerrainGenerated?.Invoke(this);

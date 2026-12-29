@@ -33,7 +33,10 @@ public class WFCGenerator : MonoBehaviour
             yield break;
         }
 
-        terrain.GenerateMap();
+        if (!terrain.IsGenerated)
+        {
+            terrain.GenerateMap();
+        }
         yield return null;
 
         Physics.SyncTransforms();

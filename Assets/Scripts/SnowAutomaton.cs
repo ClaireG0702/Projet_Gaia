@@ -221,7 +221,8 @@ public class SnowAutomaton : MonoBehaviour
     // ------------------------------------------------------------------
 
     private void BuildGrid()
-    {
+    {   //bloque l'update pendant l'allocation
+        gridReady = false;  
         int heightmapSize = terrain.GridSize;
         if (heightmapSize < 2)
             return;
