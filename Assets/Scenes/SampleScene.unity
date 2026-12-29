@@ -394,6 +394,87 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4e0fa0e2112de50bb60269929f50214, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiamondSquare
+--- !u!1 &666513632
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 666513634}
+  - component: {fileID: 666513633}
+  m_Layer: 0
+  m_Name: SnowAutomaton
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &666513633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666513632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d0dfdc011883f14b8525358a292d0ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SnowAutomaton
+  terrain: {fileID: 0}
+  areaWidth: 100
+  areaDepth: 100
+  spawnHeightAboveCamera: 30
+  snowPrefab: {fileID: 221829707814142789, guid: d7899ed09282f256d8efea776c952f5a, type: 3}
+  maxFlakes: 100
+  flakeSize: 0.08
+  fallSpeed: 3
+  swayAmplitude: 0.4
+  flakeDeposit: 0.003
+  nearDistance: 20
+  midDistance: 50
+  nearUpdateRate: 1
+  midUpdateRate: 2
+  farUpdateRate: 4
+  nearScale: 1
+  midScale: 0.8
+  farScale: 0.6
+  wind: {x: 0.6, y: 0.2}
+  enableSnowCover: 1
+  maxGridResolution: 257
+  tickInterval: 0.1
+  snowfallRate: 0.02
+  lowlandSnowfallFactor: 0.2
+  reposeAngle: 35
+  slideRate: 0.5
+  snowLineHeight: 0.4
+  snowLineFade: 0.15
+  meltRate: 0.05
+  openEdges: 1
+  settleRate: 0.01
+  maxSnowDepth: 10
+  prewarmSeconds: 60
+  simulationSpeed: 1
+  snowColor: {r: 0.93, g: 0.95, b: 0.98, a: 1}
+  fullCoverageDepth: 0.6
+  paintInterval: 0.25
+--- !u!4 &666513634
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 666513632}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -626,3 +707,4 @@ SceneRoots:
   - {fileID: 1576383051}
   - {fileID: 1336353622}
   - {fileID: 1909706610}
+  - {fileID: 666513634}

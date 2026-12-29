@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 1527748292092364854}
   - component: {fileID: 1373682939944536663}
   - component: {fileID: 2118093110246727764}
-  - component: {fileID: 6338945396769409067}
   m_Layer: 0
   m_Name: Snowflake
   m_TagString: Untagged
@@ -91,18 +90,3 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &6338945396769409067
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 221829707814142789}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8d1aedbda35ed5c83ae24acfa8b72098, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Fractal
-  iterations: 4
-  backgroundColor: {r: 0.005, g: 0.015, b: 0.06, a: 0.08627451}
-  snowColor: {r: 0.45, g: 0.85, b: 1, a: 1}
