@@ -1,5 +1,7 @@
 using UnityEngine;
 
+public enum TerrainDisplayMode { Height, Humidity, Biome, Biomass, Snow }
+
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class DiamondSquare : MonoBehaviour
 {
@@ -29,6 +31,10 @@ public class DiamondSquare : MonoBehaviour
     public float[,] Humidity { get; private set; }
     public BiomeType[,] BiomeGrid { get; private set; }
 
+    [Header("Affichage")]
+    public TerrainDisplayMode displayMode = TerrainDisplayMode.Height;
+    private float[,] biomassOverlay;
+
     public void SetBiomeGrid(BiomeType[,] grid)
     {
         BiomeGrid = grid;
@@ -44,6 +50,24 @@ public class DiamondSquare : MonoBehaviour
         snowTint = tint;
         if (Heights != null) GenerateTerrainTexture(Heights.GetLength(0));
     }
+
+    public void SetDisplayMode(TerrainDisplayMode mode)
+    {
+        displayMode = mode;
+        if (Heights != null) GenerateTerrainTexture(Heights.GetLength(0));
+    }
+
+    public void SetBiomassOverlay(float[,] biomass)
+    {
+        biomassOverlay = biomass;
+        if (Heights != null) GenerateTerrainTexture(Heights.GetLength(0));
+    }
+
+    [ContextMenu("Vue : Hauteur")]              public void ShowHeight()   => SetDisplayMode(TerrainDisplayMode.Height);
+    [ContextMenu("Vue : Humidité")]             public void ShowHumidity() => SetDisplayMode(TerrainDisplayMode.Humidity);
+    [ContextMenu("Vue : Biomes")]               public void ShowBiome()    => SetDisplayMode(TerrainDisplayMode.Biome);
+    [ContextMenu("Vue : Biomasse")]             public void ShowBiomass()  => SetDisplayMode(TerrainDisplayMode.Biomass);
+    [ContextMenu("Vue : Neige")]                public void ShowSnow()     => SetDisplayMode(TerrainDisplayMode.Snow);
 
     public float[,] Heights { get; private set; }
 
@@ -410,35 +434,64 @@ public class DiamondSquare : MonoBehaviour
         }
     }
 
-    // vert en bas beige en haut.
-    private Color NaturalTerrainColor(int x, int y)
+    // Change la couleur selon le mode
+    private Color32 ComputeBaseColor(int x, int y, int resolution)
+    {
+        switch (displayMode)
+        {
+            case TerrainDisplayMode.Humidity: return HumidityColor(x, y);
+            case TerrainDisplayMode.Biome:    return BiomeModeColor(x, y, resolution);
+            case TerrainDisplayMode.Biomass:  return BiomassModeColor(x, y, resolution);
+            case TerrainDisplayMode.Snow:     return SnowModeColor(x, y, resolution);
+            default:                          return HeightColor(x, y);
+        }
+    }
+
+    // Vert foncé en bas → beige en haut
+    private Color32 HeightColor(int x, int y)
     {
         float h = Heights[x, y];
         return Color.Lerp(
-            new Color(0.10f, 0.20f, 0.12f), 
-            new Color(0.55f, 0.48f, 0.35f), 
+            new Color(0.10f, 0.20f, 0.12f),
+            new Color(0.78f, 0.68f, 0.48f),
             Mathf.SmoothStep(0f, 1f, (h - 0.3f) / 0.5f));
     }
 
-    // Blend entre la couleur naturelle, la couleur du biome et la neige
-    private Color32 ComputeBaseColor(int x, int y, int resolution)
+    // Beige sec → bleu humide
+    private Color32 HumidityColor(int x, int y)
     {
-        Color natural = NaturalTerrainColor(x, y);
-        if (BiomeGrid == null) return natural;
+        if (Humidity == null) return Color.gray;
+        return Color.Lerp(
+            new Color(0.75f, 0.65f, 0.45f),
+            new Color(0.15f, 0.45f, 0.85f),
+            Humidity[x, y]);
+    }
 
+    // Couleurs de biome pures
+    private Color32 BiomeModeColor(int x, int y, int resolution)
+    {
+        if (BiomeGrid == null) return Color.gray;
         int bx = Mathf.Min(x * BiomeGrid.GetLength(0) / resolution, BiomeGrid.GetLength(0) - 1);
         int by = Mathf.Min(y * BiomeGrid.GetLength(1) / resolution, BiomeGrid.GetLength(1) - 1);
-        Color biome = BiomeColor(BiomeGrid[bx, by]);
-        Color result = Color.Lerp(natural, biome, 0.75f);
+        return BiomeColor(BiomeGrid[bx, by]);
+    }
 
-        // Neige par-dessus le terrain (physiquement au-dessus du sol)
-        if (snowCoverage != null)
-        {
-            int sx = Mathf.Min(x * snowCoverage.GetLength(0) / resolution, snowCoverage.GetLength(0) - 1);
-            int sy = Mathf.Min(y * snowCoverage.GetLength(1) / resolution, snowCoverage.GetLength(1) - 1);
-            result = Color.Lerp(result, snowTint, snowCoverage[sx, sy]);
-        }
-        return result;
+    // Noir (0) → vert vif (1)
+    private Color32 BiomassModeColor(int x, int y, int resolution)
+    {
+        if (biomassOverlay == null) return Color.black;
+        int bx = Mathf.Min(x * biomassOverlay.GetLength(0) / resolution, biomassOverlay.GetLength(0) - 1);
+        int by = Mathf.Min(y * biomassOverlay.GetLength(1) / resolution, biomassOverlay.GetLength(1) - 1);
+        return Color.Lerp(Color.black, new Color(0.1f, 0.9f, 0.15f), biomassOverlay[bx, by]);
+    }
+
+    // Bleu très sombre (0) → blanc (1)
+    private Color32 SnowModeColor(int x, int y, int resolution)
+    {
+        if (snowCoverage == null) return Color.black;
+        int sx = Mathf.Min(x * snowCoverage.GetLength(0) / resolution, snowCoverage.GetLength(0) - 1);
+        int sy = Mathf.Min(y * snowCoverage.GetLength(1) / resolution, snowCoverage.GetLength(1) - 1);
+        return Color.Lerp(new Color(0.10f, 0.15f, 0.25f), Color.white, snowCoverage[sx, sy]);
     }
 
     private static Color BiomeColor(BiomeType b) => b switch
@@ -452,7 +505,6 @@ public class DiamondSquare : MonoBehaviour
 
     private void GenerateTerrainTexture(int resolution)
     {
-        Debug.Log($"[TerrainTex] BiomeGrid null? {BiomeGrid == null}");
         if (generatedTexture == null || generatedTexture.width != resolution)
         {
             if (generatedTexture != null) Destroy(generatedTexture);

@@ -25,6 +25,8 @@ public class VegetationAutomaton : MonoBehaviour
     private float[,] biomass;
     private float tickTimer;
     private bool ready;
+    private int tickCount;
+    private const int OverlayUpdateInterval = 5;
 
     private void Start()
     {
@@ -74,6 +76,7 @@ public class VegetationAutomaton : MonoBehaviour
         for (int i = 0; i < prewarmTicks; i++) Step(tickInterval);
 
         ready = true;
+        terrain.SetBiomassOverlay(biomass);
         Debug.Log($"BiomeGrid null? {terrain.BiomeGrid == null} | " +
           $"Biome[30,30]={terrain.BiomeGrid?[30,30]} Biomass[30,30]={biomass[30,30]:F2} | " +
           $"Biome[10,10]={terrain.BiomeGrid?[10,10]} Biomass[10,10]={biomass[10,10]:F2}");
@@ -84,6 +87,10 @@ public class VegetationAutomaton : MonoBehaviour
         for (int x = 0; x < gridSize; x++)
             for (int y = 0; y < gridSize; y++)
                 biomass[x, y] = ComputeNext(x, y, dt);
+
+        tickCount++;
+        if (tickCount % OverlayUpdateInterval == 0)
+            terrain.SetBiomassOverlay(biomass);
     }
 
     private float ComputeNext(int x, int y, float dt)
