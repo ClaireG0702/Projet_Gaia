@@ -447,7 +447,7 @@ public class DiamondSquare : MonoBehaviour
         }
     }
 
-    // Vert foncé en bas → beige en haut
+    // Vert foncé en bas -> beige en haut
     private Color32 HeightColor(int x, int y)
     {
         float h = Heights[x, y];
@@ -457,7 +457,7 @@ public class DiamondSquare : MonoBehaviour
             Mathf.SmoothStep(0f, 1f, (h - 0.3f) / 0.5f));
     }
 
-    // Beige sec → bleu humide
+    // Beige sec -> bleu humide
     private Color32 HumidityColor(int x, int y)
     {
         if (Humidity == null) return Color.gray;
@@ -476,7 +476,7 @@ public class DiamondSquare : MonoBehaviour
         return BiomeColor(BiomeGrid[bx, by]);
     }
 
-    // Noir (0) → vert vif (1)
+    // Noir (0) -> vert vif (1)
     private Color32 BiomassModeColor(int x, int y, int resolution)
     {
         if (biomassOverlay == null) return Color.black;
@@ -485,7 +485,7 @@ public class DiamondSquare : MonoBehaviour
         return Color.Lerp(Color.black, new Color(0.1f, 0.9f, 0.15f), biomassOverlay[bx, by]);
     }
 
-    // Bleu très sombre (0) → blanc (1)
+    // Bleu très sombre (0) -> blanc (1)
     private Color32 SnowModeColor(int x, int y, int resolution)
     {
         if (snowCoverage == null) return Color.black;
