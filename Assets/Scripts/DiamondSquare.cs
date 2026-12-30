@@ -201,6 +201,7 @@ public class DiamondSquare : MonoBehaviour
 
         int resolution = Resolution;
         float[,] heights = GenerateHeightmap(resolution);
+        NormalizeHeights(heights, resolution);
         Heights = heights;                    
         Humidity = GenerateHumidity(resolution);
         BuildMesh(heights, resolution);
@@ -432,6 +433,16 @@ public class DiamondSquare : MonoBehaviour
                 maximum = Mathf.Max(maximum, height);
             }
         }
+    }
+
+    // Ramène les hauteurs dans [0, 1]
+    private static void NormalizeHeights(float[,] heights, int resolution)
+    {
+        FindHeightRange(heights, resolution, out float minimum, out float maximum);
+        float range = Mathf.Max(0.0001f, maximum - minimum);
+        for (int x = 0; x < resolution; x++)
+            for (int y = 0; y < resolution; y++)
+                heights[x, y] = (heights[x, y] - minimum) / range;
     }
 
     // Change la couleur selon le mode
