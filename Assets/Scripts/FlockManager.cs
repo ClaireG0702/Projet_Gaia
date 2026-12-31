@@ -50,6 +50,15 @@ public class FlockManager : MonoBehaviour
             agent.vegetation = vegetation;
             agent.manager = this;
 
+            // Poids aléatoires (le GA les remplacera)
+            var p = go.GetComponent<PerceptronController>();
+            if (p == null) p = go.AddComponent<PerceptronController>();
+            var randWeights = new float[PerceptronController.WeightCount];
+            for (int w = 0; w < randWeights.Length; w++)
+                randWeights[w] = Random.Range(-1f, 1f);
+            p.SetWeights(randWeights);
+            agent.perceptron = p;
+
             Agents.Add(agent);
         }
     }
